@@ -20,6 +20,9 @@ pub mod categories;
 pub mod detail;
 pub mod i18n;
 pub mod insights;
+pub mod input_stats;
+#[cfg(windows)]
+pub mod input_capture;
 pub mod ledger;
 pub mod legacy;
 pub mod live;

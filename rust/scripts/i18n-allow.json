@@ -24,6 +24,29 @@
     "QQ音乐": "a product name",
     "辅助功能屏幕键盘": "a name to look up"
   },
+  "app/src/lib/inputKeys.ts": {
+    "Esc": "physical keyboard keycap label; the same on every keyboard layout",
+    "Backspace": "physical keyboard keycap label; the same on every keyboard layout",
+    "Tab": "physical keyboard keycap label; the same on every keyboard layout",
+    "Caps": "physical keyboard keycap label; the same on every keyboard layout",
+    "Enter": "physical keyboard keycap label; the same on every keyboard layout",
+    "Shift": "physical keyboard keycap label; the same on every keyboard layout",
+    "Ctrl": "physical keyboard keycap label; the same on every keyboard layout",
+    "Win": "physical keyboard keycap label; the same on every keyboard layout",
+    "Alt": "physical keyboard keycap label; the same on every keyboard layout",
+    "Space": "physical keyboard keycap label; the same on every keyboard layout",
+    "Menu": "physical keyboard keycap label; the same on every keyboard layout",
+    "PrtSc": "physical keyboard keycap label; the same on every keyboard layout",
+    "ScrLk": "physical keyboard keycap label; the same on every keyboard layout",
+    "Pause": "physical keyboard keycap label; the same on every keyboard layout",
+    "Ins": "physical keyboard keycap label; the same on every keyboard layout",
+    "Home": "physical keyboard keycap label; the same on every keyboard layout",
+    "PgUp": "physical keyboard keycap label; the same on every keyboard layout",
+    "Del": "physical keyboard keycap label; the same on every keyboard layout",
+    "End": "physical keyboard keycap label; the same on every keyboard layout",
+    "PgDn": "physical keyboard keycap label; the same on every keyboard layout",
+    "NumLk": "physical keyboard keycap label; the same on every keyboard layout"
+  },
   "app/src/lib/notes.ts": {
     "/^(下载|download)/i": "reads the headings of the release notes"
   },

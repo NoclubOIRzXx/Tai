@@ -789,3 +789,16 @@ pub fn quit(app: AppHandle) {
     }
     app.exit(0);
 }
+
+/// Keyboard/mouse aggregates for an inclusive local-date range. The data lives
+/// in Tai's optional `Data/input.db`; an unavailable collector simply yields zeros.
+#[tauri::command]
+pub fn input_summary(st: State<AppState>, from: String, to: String) -> R<tai_core::input_stats::InputSummary> {
+    let from = d(&from)?;
+    let to = d(&to)?;
+    if from > to {
+        return Err(crate::diagnostics::ipc_fail("input_summary", "start date is after end date".into()));
+    }
+    let store = st.input_store.lock().clone().ok_or_else(|| "input statistics unavailable".to_string())?;
+    tai_core::input_stats::summary_for_range(&store, from, to).map_err(e("input_summary"))
+}

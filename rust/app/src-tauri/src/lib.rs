@@ -30,6 +30,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 
 use parking_lot::Mutex;
+#[cfg(windows)]
+use tai_core::input_capture::InputCollector;
+use tai_core::input_stats::InputStore;
 use tai_core::i18n::tr;
 use tai_core::session::State as TrackState;
 use tai_core::tracker::{Shared, Status, Tracker};
@@ -52,6 +55,10 @@ pub struct AppState {
     /// thread (tray, window) with it.
     pub config_write: Mutex<()>,
     pub tracker: Mutex<Option<Tracker>>,
+    /// Raw keyboard/mouse aggregate collector. Absent when the device could not be registered.
+    #[cfg(windows)]
+    pub input: Mutex<Option<InputCollector>>,
+    pub input_store: Mutex<Option<Arc<InputStore>>>,
     pub web: Mutex<Option<WebServer>>,
     pub tray_items: Mutex<Option<TrayItems>>,
     /// Last known main-window geometry, kept up to date from resize events (#392), so it can still be saved at
@@ -448,6 +455,7 @@ pub fn run() {
     };
     let shared = Shared::new(db, root.clone(), config);
     let icon_root = root.clone();
+    let setup_root = root.clone();
 
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main_window(app)))
@@ -459,6 +467,9 @@ pub fn run() {
             config_path,
             config_write: Mutex::new(()),
             tracker: Mutex::new(None),
+            #[cfg(windows)]
+            input: Mutex::new(None),
+            input_store: Mutex::new(None),
             web: Mutex::new(None),
             tray_items: Mutex::new(None),
             geometry: Mutex::new(WindowGeometry::default()),
@@ -505,6 +516,24 @@ pub fn run() {
                 log::error!("category pictures: {e:#}");
             }
             *app.state::<AppState>().tracker.lock() = Some(Tracker::start(shared.clone()));
+            #[cfg(windows)]
+            {
+                let input_path = setup_root.join("Data").join("input.db");
+                match InputStore::open(&input_path) {
+                    Ok(store) => {
+                        let store = Arc::new(store);
+                        *handle.state::<AppState>().input_store.lock() = Some(store.clone());
+                        match InputCollector::start(shared.clone(), store) {
+                            Ok(collector) => {
+                                *handle.state::<AppState>().input.lock() = Some(collector);
+                                log::info!("input statistics collector started");
+                            }
+                            Err(err) => log::warn!("input statistics collector unavailable: {err:#}"),
+                        }
+                    }
+                    Err(err) => log::warn!("input statistics database unavailable: {err:#}"),
+                }
+            }
             apply_web_server(&handle, cfg.general.is_web_enabled && !is_sandbox());
 
             // Keep the OS autostart entry in sync with the setting (logged either way). Not with stand-in defaults: they
@@ -634,6 +663,7 @@ pub fn run() {
             commands::reminder_state,
             commands::app_info,
             commands::app_usage,
+            commands::input_summary,
             commands::app_usage_in_hour,
             commands::app_summary,
             commands::app_series,
@@ -787,6 +817,11 @@ pub fn run() {
             st.backup.close();
             if let Some(mut w) = st.web.lock().take() {
                 w.stop();
+            }
+            // Stop the raw-input reader first and flush its final aggregates.
+            #[cfg(windows)]
+            if let Some(mut input) = st.input.lock().take() {
+                input.stop();
             }
             // Flushes the open session to the database.
             if let Some(mut t) = st.tracker.lock().take() {

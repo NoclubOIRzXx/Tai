@@ -12,6 +12,7 @@ const nav: { to: string; label: Key; icon: string; also?: string[] }[] = [
   { to: "/stats", label: "nav.stats", icon: "bar-chart" },
   { to: "/data", label: "nav.data", icon: "list", also: ["/app/", "/site/"] },
   { to: "/categories", label: "nav.categories", icon: "layers", also: ["/categories/"] },
+  { to: "/input", label: "nav.input", icon: "keyboard" },
   { to: "/settings", label: "nav.settings", icon: "settings" },
 ];
 const active = computed(() => nav.find((n) => route.path === n.to || n.also?.some((p) => route.path.startsWith(p)))?.to);

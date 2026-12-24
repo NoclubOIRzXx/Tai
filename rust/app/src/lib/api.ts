@@ -73,6 +73,28 @@ export interface WebSummary {
 /** Tracker state. "paused" = recording paused by the user (runtime only; a restart records again). */
 /** `error`: the tracker's ticks keep failing (it keeps retrying; see the log). */
 export interface Status { state: "idle" | "tracking" | "away" | "locked" | "paused" | "error"; process: string | null }
+/** Keyboard/mouse counts only — never key contents, text or sequences. */
+export interface InputSummary {
+  totals: {
+    keys: number;
+    clicks: number;
+    scroll: number;
+    mouseMm: number;
+    shortcuts: number;
+    lclick: number;
+    rclick: number;
+    mclick: number;
+    xclick: number;
+    activeDays: number;
+  };
+  /** Windows virtual-key code (left/right modifiers normalised) and its press count. */
+  keys: { vk: number; count: number }[];
+  shortcuts: { combo: string; count: number }[];
+  /** One row per active local day, ascending. */
+  days: { day: string; keys: number; clicks: number; scroll: number; mouseMm: number }[];
+  /** Key presses by local hour of day (always 24 entries). */
+  hours: number[];
+}
 export interface IgnoreState {
   ignored: boolean;
   byRegex: boolean;
@@ -693,6 +715,8 @@ async function change<T>(cmd: string, args?: Record<string, unknown>): Promise<T
 
 export const api = {
   status: () => call<Status>("get_status"),
+  /** Aggregate keyboard/mouse statistics for an inclusive local-date range. */
+  inputSummary: (from: string, to: string) => call<InputSummary>("input_summary", { from, to }),
   /** Pause (true) / resume (false) recording; resolves with the status after the tracker applied it. */
   setPaused: (paused: boolean) => call<Status>("set_paused", { paused }),
   config: () => call<Config>("get_config"),

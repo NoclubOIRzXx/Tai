@@ -35,6 +35,7 @@ const nav: { to: string; label: Key; icon: string; match: (p: string) => boolean
     match: (p: string) => p === "/apps" || p === "/web" || p.startsWith("/app/") || p.startsWith("/site/"),
   },
   { to: "/categories", label: "nav.categories", icon: "layers", match: (p: string) => p.startsWith("/categories") },
+  { to: "/input", label: "nav.input", icon: "keyboard", match: (p: string) => p === "/input" },
   { to: "/settings", label: "nav.settings", icon: "settings", match: (p: string) => p.startsWith("/settings") },
 ];
 const activeIdx = computed(() => nav.findIndex((n) => n.match(route.path)));
